@@ -6,6 +6,7 @@ export const routes = {
   app: "/app",
   settings: "/app/instellingen",
   authCallback: "/auth/callback",
+  authConfirm: "/auth/confirm",
   authError: "/auth/fout",
 } as const;
 

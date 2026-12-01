@@ -9,13 +9,19 @@ export default function AuthErrorPage() {
   return (
     <main className="flex flex-1 items-center justify-center px-6 py-16">
       <div className="max-w-sm text-center">
-        <h1 className="text-2xl font-semibold tracking-tight">Deze link werkt niet meer</h1>
+        <h1 className="text-2xl font-semibold tracking-tight">Deze link werkt niet (meer)</h1>
         <p className="mt-2 text-muted-foreground">
-          De link is verlopen of al gebruikt. Log in of vraag een nieuwe link aan.
+          Mogelijk is je account al bevestigd. Probeer gewoon in te loggen. Lukt dat niet,
+          registreer dan opnieuw voor een nieuwe link.
         </p>
-        <Link href={routes.login} className={buttonStyles("primary", "mt-6")}>
-          Naar inloggen
-        </Link>
+        <div className="mt-6 flex justify-center gap-3">
+          <Link href={routes.login} className={buttonStyles("primary")}>
+            Inloggen
+          </Link>
+          <Link href={routes.signup} className={buttonStyles("secondary")}>
+            Opnieuw registreren
+          </Link>
+        </div>
       </div>
     </main>
   );
