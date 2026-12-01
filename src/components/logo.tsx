@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { routes } from "@/lib/routes";
 
-export function Logo({ href = routes.home }: { href?: string }) {
+export function Logo({ href = routes.app }: { href?: string }) {
   return (
     <Link
       href={href}

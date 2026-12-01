@@ -8,8 +8,8 @@ export default function NotFound() {
       <div className="max-w-sm text-center">
         <p className="text-sm font-medium text-muted-foreground">404</p>
         <h1 className="mt-2 text-2xl font-semibold tracking-tight">Deze pagina bestaat niet</h1>
-        <Link href={routes.home} className={buttonStyles("primary", "mt-6")}>
-          Naar de homepage
+        <Link href={routes.app} className={buttonStyles("primary", "mt-6")}>
+          Naar je overzicht
         </Link>
       </div>
     </main>

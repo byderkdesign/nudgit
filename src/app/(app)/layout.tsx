@@ -4,7 +4,7 @@ import { AppNav } from "@/components/app/app-nav";
 import { UserMenu } from "@/components/app/user-menu";
 import { routes } from "@/lib/routes";
 
-export default function AppLayout({ children }: LayoutProps<"/app">) {
+export default function AppLayout({ children }: LayoutProps<"/">) {
   return (
     <div className="flex min-h-full flex-1 flex-col">
       <a

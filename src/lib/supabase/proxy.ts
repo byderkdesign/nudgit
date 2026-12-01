@@ -1,6 +1,6 @@
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
-import { guestOnlyRoutes, protectedPrefixes, routes } from "@/lib/routes";
+import { guestOnlyRoutes, isPublicPath, routes } from "@/lib/routes";
 import type { Database } from "@/types/database";
 import { SUPABASE_PUBLISHABLE_KEY, SUPABASE_URL } from "./env";
 
@@ -44,13 +44,16 @@ export async function updateSession(request: NextRequest) {
   } = await supabase.auth.getUser();
 
   const { pathname } = request.nextUrl;
-  const isProtected = protectedPrefixes.some(
-    (prefix) => pathname === prefix || pathname.startsWith(`${prefix}/`),
-  );
+  const isProtected = !isPublicPath(pathname);
   const isGuestOnly = guestOnlyRoutes.some((route) => pathname === route);
 
   if (!user && isProtected) {
-    return redirectWithCookies(request, response, routes.login, pathname);
+    return redirectWithCookies(
+      request,
+      response,
+      routes.login,
+      pathname === routes.app ? undefined : pathname,
+    );
   }
   if (user && isGuestOnly) {
     return redirectWithCookies(request, response, routes.app);

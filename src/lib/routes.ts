@@ -1,17 +1,28 @@
 /** Eén plek voor alle routes, zodat links nooit uit elkaar lopen. */
 export const routes = {
-  home: "/",
+  app: "/",
+  settings: "/instellingen",
   login: "/inloggen",
   signup: "/registreren",
-  app: "/app",
-  settings: "/app/instellingen",
   authCallback: "/auth/callback",
   authConfirm: "/auth/confirm",
   authError: "/auth/fout",
 } as const;
 
-/** Routes die alleen voor ingelogde gebruikers zijn. */
-export const protectedPrefixes = [routes.app];
+/** Publieke marketingsite (Webflow). */
+export const marketingUrl = "https://nudgit.nl";
 
 /** Routes die ingelogde gebruikers niet meer hoeven te zien. */
 export const guestOnlyRoutes = [routes.login, routes.signup];
+
+/**
+ * Routes die zonder login bereikbaar zijn. Alles daarbuiten is beschermd
+ * (veilige standaard: een nieuwe pagina is automatisch afgeschermd).
+ */
+export function isPublicPath(pathname: string) {
+  return (
+    guestOnlyRoutes.some((route) => pathname === route) ||
+    pathname === routes.authError ||
+    pathname.startsWith("/auth/")
+  );
+}

@@ -1,4 +1,5 @@
 import { Logo } from "@/components/logo";
+import { marketingUrl } from "@/lib/routes";
 
 export default function AuthLayout({ children }: LayoutProps<"/">) {
   return (
@@ -8,6 +9,14 @@ export default function AuthLayout({ children }: LayoutProps<"/">) {
           <Logo />
         </div>
         {children}
+        <p className="mt-10 text-center text-sm">
+          <a
+            href={marketingUrl}
+            className="text-muted-foreground underline-offset-4 hover:text-foreground hover:underline"
+          >
+            ← Terug naar nudgit.nl
+          </a>
+        </p>
       </div>
     </main>
   );
