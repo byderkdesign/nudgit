@@ -1,6 +1,5 @@
 import { cn } from "@/lib/cn";
 import { computeChange, type ResultValues } from "@/lib/results";
-import { MinusIcon, TrendDownIcon, TrendUpIcon } from "@/components/ui/icons";
 
 const toneClass = {
   positive: "text-success",
@@ -14,28 +13,33 @@ const toneLabel = {
   neutral: "geen verandering",
 } as const;
 
-/** De verandering als groot getal met pijl, bijv. "↗ +62%". */
+const sizeClass = {
+  sm: "text-2xl",
+  md: "text-4xl",
+  lg: "text-6xl",
+  xl: "text-7xl sm:text-8xl",
+} as const;
+
+/** De verandering als krantenkop: groot serif-cijfer, bijv. "+62%". */
 export function ResultChange({
   result,
   size = "md",
   className,
 }: {
   result: ResultValues;
-  size?: "md" | "lg";
+  size?: keyof typeof sizeClass;
   className?: string;
 }) {
   const change = computeChange(result);
-  const Icon = change.direction === "up" ? TrendUpIcon : change.direction === "down" ? TrendDownIcon : MinusIcon;
   return (
     <span
       className={cn(
-        "inline-flex items-center gap-1.5 font-semibold tabular-nums tracking-tight",
-        size === "lg" ? "text-3xl" : "text-lg",
+        "inline-block font-display leading-[0.9] tracking-tight tabular-nums",
+        sizeClass[size],
         toneClass[change.tone],
         className,
       )}
     >
-      <Icon className={size === "lg" ? "size-6" : "size-4"} />
       {change.headline}
       <span className="sr-only"> {toneLabel[change.tone]}</span>
     </span>

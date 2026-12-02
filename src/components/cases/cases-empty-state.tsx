@@ -1,53 +1,50 @@
 import Link from "next/link";
 import { routes } from "@/lib/routes";
 import { buttonStyles } from "@/components/ui/button";
-import { ChartIcon, PlusIcon } from "@/components/ui/icons";
+import { ArrowRightIcon } from "@/components/ui/icons";
 
 const steps = [
-  { title: "Voeg een project toe", text: "Naam, klant en website. Meer is niet nodig om te beginnen." },
-  { title: "Leg je resultaten vast", text: "Vóór en ná je ontwerp: conversie, omzet, aanvragen of laadtijd." },
-  { title: "Laat het bewijs zien", text: "Straks deel je je cases als portfolio dat voor zich spreekt." },
+  { title: "Het project", text: "Naam, klant en sector. Meer hoeft niet om te beginnen." },
+  { title: "Verhaal en beelden", text: "Wat was er mis, wat deed jij, en hoe zag het eruit vóór en ná." },
+  { title: "De cijfers", text: "Conversie, aanvragen, omzet of laadtijd. Zwart op wit." },
 ];
 
 export function CasesEmptyState() {
   return (
-    <section
-      aria-labelledby="leeg-titel"
-      className="rounded-md border border-dashed border-border-strong/60 bg-surface px-6 py-12 sm:px-12 sm:py-16"
-    >
-      <div className="mx-auto max-w-xl text-center">
-        <span className="mx-auto grid size-12 place-items-center rounded-full bg-background text-foreground ring-1 ring-border">
-          <ChartIcon className="size-5" />
-        </span>
-        <h2 id="leeg-titel" className="mt-5 text-xl font-semibold tracking-tight">
-          Laat zien wat je design oplevert
-        </h2>
-        <p className="mt-2 text-muted-foreground">
-          Een mooi ontwerp overtuigt. Een ontwerp dat aantoonbaar meer omzet oplevert, verkoopt zichzelf.
-        </p>
-        <Link href={routes.newCase} className={buttonStyles("primary", "mt-6")}>
-          <PlusIcon />
-          Maak je eerste case
-        </Link>
-        <p className="mt-3 text-xs text-muted-foreground">Kost je ongeveer 2 minuten.</p>
-      </div>
+    <section aria-labelledby="leeg-titel" className="border-y border-foreground py-12 sm:py-16">
+      <div className="grid gap-10 lg:grid-cols-[1.3fr_1fr] lg:items-end">
+        <div>
+          <p className="kicker text-accent">Nog geen bewijs</p>
+          <h2 id="leeg-titel" className="mt-3 font-display text-5xl leading-[0.95] tracking-tight sm:text-6xl">
+            Mooi werk verdient <em className="italic">bewijs</em>.
+          </h2>
+          <p className="mt-5 max-w-lg text-lg text-muted-foreground">
+            Klanten vragen niet wat je ontwierp, maar wat het opleverde. Leg per project vast wat er beter werd en laat de
+            cijfers voor je verkopen.
+          </p>
+          <div className="mt-8 flex flex-wrap items-center gap-4">
+            <Link href={routes.newCase} className={buttonStyles("primary", "h-12 px-5 text-base")}>
+              Begin met je eerste case
+              <ArrowRightIcon />
+            </Link>
+            <span className="text-sm text-muted-foreground">Een paar minuten. Je kunt altijd later verder.</span>
+          </div>
+        </div>
 
-      <ol className="mx-auto mt-12 grid max-w-3xl gap-6 text-left sm:grid-cols-3">
-        {steps.map((step, index) => (
-          <li key={step.title} className="flex gap-3 sm:flex-col sm:gap-2">
-            <span
-              aria-hidden="true"
-              className="grid size-7 shrink-0 place-items-center rounded-full bg-background text-sm font-semibold ring-1 ring-border"
-            >
-              {index + 1}
-            </span>
-            <div>
-              <h3 className="text-sm font-semibold">{step.title}</h3>
-              <p className="mt-0.5 text-sm text-muted-foreground">{step.text}</p>
-            </div>
-          </li>
-        ))}
-      </ol>
+        <ol className="grid gap-6">
+          {steps.map((step, index) => (
+            <li key={step.title} className="grid grid-cols-[3rem_1fr] gap-2 border-t border-border pt-4">
+              <span aria-hidden="true" className="font-display text-3xl leading-none text-muted-foreground">
+                {String(index + 1).padStart(2, "0")}
+              </span>
+              <div>
+                <h3 className="font-medium">{step.title}</h3>
+                <p className="mt-0.5 text-sm text-muted-foreground">{step.text}</p>
+              </div>
+            </li>
+          ))}
+        </ol>
+      </div>
     </section>
   );
 }

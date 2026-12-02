@@ -9,8 +9,8 @@ export const metadata: Metadata = { title: "Inloggen – Nudgit" };
 export default function LoginPage() {
   return (
     <>
-      <h1 className="text-2xl font-semibold tracking-tight">Welkom terug</h1>
-      <p className="mt-1 mb-6 text-muted-foreground">Log in om verder te gaan met je portfolio.</p>
+      <h1 className="font-display text-4xl leading-none tracking-tight">Welkom terug</h1>
+      <p className="mt-1 mb-6 text-muted-foreground">Je bewijs wacht op je.</p>
       <Suspense>
         <LoginForm />
       </Suspense>

@@ -19,10 +19,10 @@ import { ArrowLeftIcon } from "@/components/ui/icons";
 export const metadata: Metadata = { title: "Case bewerken – Nudgit" };
 
 const stepIntro = {
-  basis: "Waar ging het project over?",
-  verhaal: "Vertel kort het verhaal achter je ontwerp. Alles is optioneel.",
-  beelden: "Laat het verschil zien met screenshots van vóór en ná. Ze worden automatisch verkleind.",
-  resultaten: "Wat leverde je ontwerp op? Vergelijk een cijfer van vóór en ná de livegang.",
+  basis: "Over welk project gaat dit bewijs?",
+  verhaal: "Een goed verhaal maakt een cijfer pas indrukwekkend. Kort is prima, en alles is optioneel.",
+  beelden: "Laat zien wat er veranderde. We verkleinen alles automatisch.",
+  resultaten: "Het bewijs zelf: wat werd er beter, in cijfers? Vergelijk vóór en ná de livegang.",
 } as const;
 
 export default function CaseStepPage({ params }: PageProps<"/cases/[id]/stap/[stap]">) {
@@ -61,7 +61,7 @@ async function CaseStep({ params }: Pick<PageProps<"/cases/[id]/stap/[stap]">, "
       <div className="mt-6 mb-8">
         <WizardSteps steps={steps} current={stap} caseId={item.id} />
       </div>
-      <h1 className="text-2xl font-semibold tracking-tight">{stepLabels[stap]}</h1>
+      <h1 className="font-display text-4xl leading-none tracking-tight">{stepLabels[stap]}</h1>
       <p className="mt-1 mb-8 text-muted-foreground">{stepIntro[stap]}</p>
 
       {stap === "basis" && (
@@ -109,7 +109,7 @@ async function CaseStep({ params }: Pick<PageProps<"/cases/[id]/stap/[stap]">, "
         <>
           {item.results.length > 0 && (
             <div className="mb-6">
-              <ResultList results={item.results} />
+              <ResultList results={item.results} editable />
             </div>
           )}
           <div className="rounded-md border border-border p-5 sm:p-6">
