@@ -148,3 +148,21 @@ Doel: wie een team verlaat (zzp'er na een klus, werknemer na ontslag), kan het e
 - `case_transfers` (status: `pending`, `approved`, `rejected`, `expired`; `source_case_id`, `target_case_id`, tijdstempels) als auditlog.
 - De kopie verwijst naar `source_case_id`, maar het team kan na overdracht niet meer in de kopie, en de maker niet meer in het origineel. Afbeeldingen worden fysiek gekopieerd naar de map van de ontvanger in Storage.
 - RLS: alleen makers mogen een transfer starten, alleen eigenaar/beheerder mag `transfer_policy` wijzigen en bezwaar maken.
+
+## Website
+
+### Opzet
+- De marketingsite (nudgit.nl) wordt **custom gebouwd in Next.js, in dezelfde repo** als de app. De app draait op app.nudgit.nl. **Geen Webflow.**
+- Later eventueel een headless CMS (bijvoorbeeld Sanity) voor blog en cases, zodat content zonder deploy kan worden aangepast.
+
+### Beveiliging
+- Marketingpagina's zijn **statisch** (geen database-aanroepen per bezoek).
+- Stel **security headers** in: Content-Security-Policy, HSTS, en verder X-Content-Type-Options, Referrer-Policy en frame-ancestors.
+- Formulieren (contact, wachtlijst) krijgen **spambescherming** (bijvoorbeeld Cloudflare Turnstile of een honeypot) en **rate limiting**.
+- **Geheime keys alleen server-side.** Alleen publieke waarden krijgen het `NEXT_PUBLIC_`-voorvoegsel; de Supabase service-role key en Stripe secret key komen nooit in de browser.
+- **Dependabot staat aan** voor beveiligingsupdates van dependencies.
+
+### Plan-rechten
+- De **Stripe-webhook** schrijft het plan van een gebruiker naar Supabase. Dat is de enige bron van waarheid.
+- **RLS dwingt de limieten af** (zoals het aantal cases), zodat ze niet via de client te omzeilen zijn.
+- De app gebruikt het plan **alleen voor UX**: knoppen tonen of verbergen, upgrade-meldingen. Nooit als beveiliging.

@@ -3,7 +3,7 @@
 Bewijs dat je design verkoopt. Het resultatenportfolio voor webdesigners.
 
 - **App:** https://app.nudgit.nl (deze repo, Vercel)
-- **Website:** https://nudgit.nl (Webflow, apart)
+- **Website:** https://nudgit.nl (Next.js, in deze repo; zie `instructions.md`)
 
 ## Stack
 - **Next.js 16** (App Router, Cache Components, TypeScript, Tailwind CSS v4), gehost op **Vercel** (functies in `fra1`)
