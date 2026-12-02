@@ -8,6 +8,7 @@ import { addResult, saveCaseBasis, saveCaseStory } from "@/server/actions/cases"
 import { getMyCase } from "@/server/data/cases";
 import { getMyProfile } from "@/server/data/profiles";
 import { BasisForm } from "@/components/cases/basis-form";
+import { BeforeAfter } from "@/components/cases/before-after";
 import { ResultForm } from "@/components/cases/result-form";
 import { ResultList } from "@/components/cases/result-list";
 import { StoryForm } from "@/components/cases/story-form";
@@ -20,6 +21,7 @@ export const metadata: Metadata = { title: "Case bewerken – Nudgit" };
 const stepIntro = {
   basis: "Waar ging het project over?",
   verhaal: "Vertel kort het verhaal achter je ontwerp. Alles is optioneel.",
+  beelden: "Laat het verschil zien met screenshots van vóór en ná. Ze worden automatisch verkleind.",
   resultaten: "Wat leverde je ontwerp op? Vergelijk een cijfer van vóór en ná de livegang.",
 } as const;
 
@@ -92,6 +94,17 @@ async function CaseStep({ params }: Pick<PageProps<"/cases/[id]/stap/[stap]">, "
         />
       )}
 
+      {stap === "beelden" && (
+        <>
+          <BeforeAfter images={item.images} caseId={item.id} userId={profile.id} />
+          <StepLinks
+            nextHref={isLast ? caseRoute(item.id) : caseStepRoute(item.id, steps[index + 1])}
+            nextLabel={isLast ? "Klaar" : "Verder"}
+            backHref={backHref}
+          />
+        </>
+      )}
+
       {stap === "resultaten" && (
         <>
           {item.results.length > 0 && (
@@ -105,19 +118,41 @@ async function CaseStep({ params }: Pick<PageProps<"/cases/[id]/stap/[stap]">, "
             </h2>
             <ResultForm action={addResult.bind(null, item.id)} isFirst={item.results.length === 0} />
           </div>
-          <div className="mt-8 flex flex-wrap items-center gap-3 border-t border-border pt-6">
-            <Link href={caseRoute(item.id)} className={buttonStyles(item.results.length > 0 ? "primary" : "secondary")}>
-              {item.results.length > 0 ? "Klaar" : "Sla over, later toevoegen"}
-            </Link>
-            {backHref && (
-              <Link href={backHref} className={buttonStyles("ghost", "ml-auto text-muted-foreground")}>
-                <ArrowLeftIcon />
-                Vorige
-              </Link>
-            )}
-          </div>
+          <StepLinks
+            nextHref={isLast ? caseRoute(item.id) : caseStepRoute(item.id, steps[index + 1])}
+            nextLabel={item.results.length > 0 ? (isLast ? "Klaar" : "Verder") : "Sla over, later toevoegen"}
+            primary={item.results.length > 0}
+            backHref={backHref}
+          />
         </>
       )}
     </>
+  );
+}
+
+/** Onderkant van stappen die direct opslaan (beelden, resultaten): alleen navigeren. */
+function StepLinks({
+  nextHref,
+  nextLabel,
+  backHref,
+  primary = true,
+}: {
+  nextHref: string;
+  nextLabel: string;
+  backHref?: string;
+  primary?: boolean;
+}) {
+  return (
+    <div className="mt-8 flex flex-wrap items-center gap-3 border-t border-border pt-6">
+      <Link href={nextHref} className={buttonStyles(primary ? "primary" : "secondary")}>
+        {nextLabel}
+      </Link>
+      {backHref && (
+        <Link href={backHref} className={buttonStyles("ghost", "ml-auto text-muted-foreground")}>
+          <ArrowLeftIcon />
+          Vorige
+        </Link>
+      )}
+    </div>
   );
 }

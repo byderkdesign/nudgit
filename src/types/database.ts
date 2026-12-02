@@ -64,6 +64,47 @@ export type Database = {
         };
         Relationships: [];
       };
+      case_images: {
+        Row: {
+          id: string;
+          case_id: string;
+          user_id: string;
+          kind: string;
+          path: string;
+          width: number;
+          height: number;
+          created_at: string;
+        };
+        Insert: {
+          id?: string;
+          case_id: string;
+          user_id?: string;
+          kind: string;
+          path: string;
+          width: number;
+          height: number;
+          created_at?: string;
+        };
+        Update: {
+          id?: string;
+          case_id?: string;
+          user_id?: string;
+          kind?: string;
+          path?: string;
+          width?: number;
+          height?: number;
+          created_at?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "case_images_case_id_fkey";
+            columns: ["case_id"];
+            isOneToOne: false;
+            referencedRelation: "cases";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
       case_results: {
         Row: {
           id: string;

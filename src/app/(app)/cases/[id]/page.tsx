@@ -20,6 +20,7 @@ import { getMyProfile } from "@/server/data/profiles";
 import { BackLink } from "@/components/cases/back-link";
 import { DeleteCase } from "@/components/cases/delete-case";
 import { ResultList } from "@/components/cases/result-list";
+import { BeforeAfter } from "@/components/cases/before-after";
 import { Badge } from "@/components/ui/badge";
 import { buttonStyles } from "@/components/ui/button";
 import { ArrowRightIcon, ExternalIcon } from "@/components/ui/icons";
@@ -39,6 +40,7 @@ export default function CasePage({ params }: PageProps<"/cases/[id]">) {
 
 function isFilled(item: CaseDetail, key: CaseFieldKey) {
   if (key === "results") return item.results.length > 0;
+  if (key === "screenshots") return item.images.length > 0;
   return Boolean(item[key]);
 }
 
@@ -162,6 +164,14 @@ function Empty() {
 }
 
 function StepContent({ step, item, fields }: { step: CaseStep; item: CaseDetail; fields: EnabledFields }) {
+  if (step === "beelden") {
+    return item.images.length > 0 ? (
+      <BeforeAfter images={item.images} />
+    ) : (
+      <p className="text-sm text-muted-foreground">Nog geen screenshots. Een vóór en ná zegt meer dan duizend woorden.</p>
+    );
+  }
+
   if (step === "resultaten") {
     return item.results.length > 0 ? (
       <ResultList results={item.results} />
