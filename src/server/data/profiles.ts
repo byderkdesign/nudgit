@@ -2,11 +2,14 @@ import "server-only";
 import { cache } from "react";
 import { createClient } from "@/lib/supabase/server";
 import { requireUser } from "@/server/auth";
+import { toEnabledFields, type EnabledFields } from "@/lib/case-fields";
 
 export type Profile = {
   id: string;
   fullName: string | null;
   email: string;
+  /** Welke casevelden de gebruiker gebruikt (Instellingen). */
+  caseFields: EnabledFields;
 };
 
 /**
@@ -18,7 +21,7 @@ export const getMyProfile = cache(async (): Promise<Profile> => {
   const supabase = await createClient();
   const { data, error } = await supabase
     .from("profiles")
-    .select("id, full_name")
+    .select("id, full_name, disabled_case_fields")
     .eq("id", user.id)
     .maybeSingle();
 
@@ -28,5 +31,6 @@ export const getMyProfile = cache(async (): Promise<Profile> => {
     id: user.id,
     fullName: data?.full_name ?? null,
     email: user.email ?? "",
+    caseFields: toEnabledFields(data?.disabled_case_fields ?? []),
   };
 });

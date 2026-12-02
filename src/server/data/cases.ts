@@ -4,6 +4,7 @@ import { createClient } from "@/lib/supabase/server";
 import { requireUser } from "@/server/auth";
 import { caseIdSchema } from "@/lib/validation/cases";
 import { pickHeadline, resultUnits, type ResultUnit } from "@/lib/results";
+import { projectTypes, type ProjectType } from "@/lib/case-fields";
 
 export type CaseResult = {
   id: string;
@@ -27,6 +28,12 @@ export type CaseSummary = {
 
 export type CaseDetail = Omit<CaseSummary, "headline" | "resultCount"> & {
   websiteUrl: string | null;
+  sector: string | null;
+  projectType: ProjectType | null;
+  duration: string | null;
+  problem: string | null;
+  approach: string | null;
+  role: string | null;
   results: CaseResult[];
 };
 
@@ -89,7 +96,9 @@ export const getMyCase = cache(async (id: string): Promise<CaseDetail | null> =>
   const supabase = await createClient();
   const { data, error } = await supabase
     .from("cases")
-    .select(`id, title, client_name, website_url, status, updated_at, case_results (${resultColumns})`)
+    .select(
+      `id, title, client_name, website_url, status, updated_at, sector, project_type, duration, problem, approach, role, case_results (${resultColumns})`,
+    )
     .eq("id", id)
     .eq("user_id", user.id)
     .order("created_at", { referencedTable: "case_results", ascending: true })
@@ -103,6 +112,14 @@ export const getMyCase = cache(async (id: string): Promise<CaseDetail | null> =>
     title: data.title,
     clientName: data.client_name,
     websiteUrl: data.website_url,
+    sector: data.sector,
+    projectType: (projectTypes as readonly string[]).includes(data.project_type ?? "")
+      ? (data.project_type as ProjectType)
+      : null,
+    duration: data.duration,
+    problem: data.problem,
+    approach: data.approach,
+    role: data.role,
     status: data.status === "published" ? "published" : "draft",
     updatedAt: data.updated_at,
     results: data.case_results.map(toResult),
