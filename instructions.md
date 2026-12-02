@@ -137,7 +137,7 @@ Doel: wie een team verlaat (zzp'er na een klus, werknemer na ontslag), kan het e
 
 ### Ontvangend account
 - Ontvangen kan op elk plan. Op **Gratis** staan cases boven de limiet 30 dagen klaar en vervallen daarna, met herinneringen op dag 7, 21 en 28.
-- **Archief** (€2 per maand) bewaart alles privé, zonder einddatum. **Pro** maakt ze publiek.
+- **Archief** (€19 per jaar) bewaart alles privé, zonder einddatum. **Pro** maakt ze publiek.
 - Meenemen zelf is gratis. Geen transferkosten.
 
 ### Als een team opzegt
