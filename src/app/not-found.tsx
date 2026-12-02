@@ -7,7 +7,7 @@ export default function NotFound() {
     <main className="flex flex-1 items-center justify-center px-6 py-16">
       <div className="max-w-sm text-center">
         <p className="text-sm font-medium text-muted-foreground">404</p>
-        <h1 className="mt-2 text-2xl font-semibold tracking-tight">Deze pagina bestaat niet</h1>
+        <h1 className="mt-2 font-display text-4xl leading-none tracking-tight">Deze pagina bestaat niet</h1>
         <Link href={routes.app} className={buttonStyles("primary", "mt-6")}>
           Naar je overzicht
         </Link>

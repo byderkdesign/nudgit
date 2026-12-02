@@ -8,7 +8,7 @@ export const metadata: Metadata = { title: "Registreren – Nudgit" };
 export default function SignupPage() {
   return (
     <>
-      <h1 className="text-2xl font-semibold tracking-tight">Maak je account aan</h1>
+      <h1 className="font-display text-4xl leading-none tracking-tight">Maak je account aan</h1>
       <p className="mt-1 mb-6 text-muted-foreground">Laat zien wat jouw design oplevert.</p>
       <SignupForm />
       <p className="mt-6 text-center text-sm text-muted-foreground">

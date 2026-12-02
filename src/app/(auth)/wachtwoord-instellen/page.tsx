@@ -7,7 +7,7 @@ export const metadata: Metadata = { title: "Nieuw wachtwoord – Nudgit" };
 export default function SetPasswordPage() {
   return (
     <>
-      <h1 className="text-2xl font-semibold tracking-tight">Kies een nieuw wachtwoord</h1>
+      <h1 className="font-display text-4xl leading-none tracking-tight">Kies een nieuw wachtwoord</h1>
       <p className="mt-1 mb-6 text-muted-foreground">Daarna ga je direct door naar je overzicht.</p>
       <SetPasswordForm />
     </>

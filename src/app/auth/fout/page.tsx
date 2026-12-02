@@ -9,7 +9,7 @@ export default function AuthErrorPage() {
   return (
     <main className="flex flex-1 items-center justify-center px-6 py-16">
       <div className="max-w-sm text-center">
-        <h1 className="text-2xl font-semibold tracking-tight">Deze link werkt niet (meer)</h1>
+        <h1 className="font-display text-4xl leading-none tracking-tight">Deze link werkt niet (meer)</h1>
         <p className="mt-2 text-muted-foreground">
           Mogelijk is je account al bevestigd. Probeer gewoon in te loggen. Lukt dat niet,
           registreer dan opnieuw voor een nieuwe link.

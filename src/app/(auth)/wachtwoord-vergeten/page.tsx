@@ -8,7 +8,7 @@ export const metadata: Metadata = { title: "Wachtwoord vergeten – Nudgit" };
 export default function ForgotPasswordPage() {
   return (
     <>
-      <h1 className="text-2xl font-semibold tracking-tight">Wachtwoord vergeten</h1>
+      <h1 className="font-display text-4xl leading-none tracking-tight">Wachtwoord vergeten</h1>
       <p className="mt-1 mb-6 text-muted-foreground">
         Vul je e-mailadres in. Je krijgt een link om een nieuw wachtwoord in te stellen.
       </p>

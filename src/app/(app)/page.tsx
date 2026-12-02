@@ -21,8 +21,10 @@ export default function DashboardPage() {
   );
 }
 
+const dateFormat = new Intl.DateTimeFormat("nl-NL", { weekday: "long", day: "numeric", month: "long" });
+
 async function Dashboard() {
-  // "Bijgewerkt 2 uur geleden" hangt af van het moment van opvragen.
+  // "Bijgewerkt 2 uur geleden" en de datum hangen af van het moment van opvragen.
   await connection();
   const [profile, cases] = await Promise.all([getMyProfile(), getMyCases()]);
   const firstName = profile.fullName?.split(" ")[0];
@@ -30,11 +32,14 @@ async function Dashboard() {
 
   return (
     <>
-      <div className="flex flex-wrap items-end justify-between gap-4">
+      <div className="flex flex-wrap items-end justify-between gap-6">
         <div>
-          <h1 className="text-3xl font-semibold tracking-tight">{firstName ? `Hoi ${firstName}` : "Welkom"}</h1>
-          <p className="mt-1 text-muted-foreground">
-            {hasCases ? "Je cases en wat ze hebben opgeleverd." : "Fijn dat je er bent. Laten we je eerste case maken."}
+          <p className="kicker text-muted-foreground">{dateFormat.format(new Date())}</p>
+          <h1 className="mt-2 font-display text-5xl leading-none tracking-tight sm:text-6xl">
+            {firstName ? `Hoi ${firstName}.` : "Welkom."}
+          </h1>
+          <p className="mt-3 text-lg text-muted-foreground">
+            {hasCases ? "Dit is je bewijs. Hoe completer je cases, hoe harder ze voor je verkopen." : "Laten we je eerste bewijs vastleggen."}
           </p>
         </div>
         {hasCases && (
@@ -45,15 +50,15 @@ async function Dashboard() {
         )}
       </div>
 
-      <div className="mt-8">
+      <div className="mt-10">
         {hasCases ? (
           <>
             <Stats cases={cases} />
-            <section aria-labelledby="cases-titel" className="mt-10">
-              <h2 id="cases-titel" className="text-sm font-medium text-muted-foreground">
+            <section aria-labelledby="cases-titel" className="mt-14">
+              <h2 id="cases-titel" className="kicker text-muted-foreground">
                 Je cases
               </h2>
-              <ul className="mt-3 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+              <ul className="mt-4 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
                 {cases.map((item) => (
                   <CaseCard key={item.id} item={item} />
                 ))}
@@ -70,48 +75,35 @@ async function Dashboard() {
 
 function Stats({ cases }: { cases: CaseSummary[] }) {
   const resultCount = cases.reduce((sum, item) => sum + item.resultCount, 0);
-  const withoutResult = cases.filter((item) => item.resultCount === 0);
+  const withoutResult = cases.filter((item) => item.resultCount === 0).length;
   const best = pickHeadline(cases.flatMap((item) => (item.headline ? [{ ...item.headline, caseTitle: item.title }] : [])));
   const bestChange = best ? computeChange(best) : null;
+  const hasBest = best && bestChange?.tone === "positive";
 
   return (
-    <dl className="grid gap-px overflow-hidden rounded-md border border-border bg-border sm:grid-cols-3">
+    <dl className="grid border-y border-foreground sm:grid-cols-[1fr_1fr_2fr]">
       <Stat label="Cases" value={String(cases.length)} />
       <Stat
-        label="Vastgelegde resultaten"
+        label="Resultaten"
         value={String(resultCount)}
-        note={
-          withoutResult.length > 0
-            ? `${withoutResult.length} ${withoutResult.length === 1 ? "case heeft" : "cases hebben"} nog geen resultaat`
-            : "Elke case heeft bewijs"
-        }
+        note={withoutResult > 0 ? `${withoutResult} ${withoutResult === 1 ? "case wacht" : "cases wachten"} nog op cijfers` : "Elke case heeft bewijs"}
       />
       <Stat
-        label="Sterkste resultaat"
-        value={best && bestChange?.tone === "positive" ? bestChange.headline : "–"}
-        valueClassName={best && bestChange?.tone === "positive" ? "text-success" : undefined}
-        note={best && bestChange?.tone === "positive" ? `${best.label} · ${best.caseTitle}` : "Voeg resultaten toe om dit te zien"}
+        label="Je sterkste bewijs"
+        value={hasBest ? bestChange.headline : "–"}
+        valueClassName={hasBest ? "text-success" : undefined}
+        note={hasBest ? `${best.label.toLowerCase()} · ${best.caseTitle}` : "Voeg resultaten toe om dit te zien"}
       />
     </dl>
   );
 }
 
-function Stat({
-  label,
-  value,
-  note,
-  valueClassName,
-}: {
-  label: string;
-  value: string;
-  note?: string;
-  valueClassName?: string;
-}) {
+function Stat({ label, value, note, valueClassName }: { label: string; value: string; note?: string; valueClassName?: string }) {
   return (
-    <div className="bg-background px-5 py-4">
-      <dt className="text-sm text-muted-foreground">{label}</dt>
-      <dd className={`mt-1 text-2xl font-semibold tabular-nums tracking-tight ${valueClassName ?? ""}`}>{value}</dd>
-      {note && <dd className="mt-0.5 truncate text-xs text-muted-foreground">{note}</dd>}
+    <div className="border-border px-0 py-5 not-first:border-t sm:px-6 sm:not-first:border-t-0 sm:not-first:border-l sm:first:pl-0">
+      <dt className="kicker text-muted-foreground">{label}</dt>
+      <dd className={`mt-2 font-display text-5xl leading-none tabular-nums tracking-tight ${valueClassName ?? ""}`}>{value}</dd>
+      {note && <dd className="mt-2 truncate text-sm text-muted-foreground">{note}</dd>}
     </div>
   );
 }
@@ -119,12 +111,12 @@ function Stat({
 function DashboardSkeleton() {
   return (
     <div aria-busy="true" aria-label="Overzicht laden">
-      <div className="h-9 w-48 animate-pulse rounded-md bg-muted" />
-      <div className="mt-2 h-5 w-72 animate-pulse rounded-md bg-muted" />
-      <div className="mt-8 h-24 animate-pulse rounded-md bg-muted" />
-      <div className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+      <div className="h-4 w-40 animate-pulse rounded-md bg-muted" />
+      <div className="mt-3 h-14 w-64 animate-pulse rounded-md bg-muted" />
+      <div className="mt-10 h-32 animate-pulse rounded-md bg-muted" />
+      <div className="mt-14 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
         {[0, 1, 2].map((i) => (
-          <div key={i} className="h-52 animate-pulse rounded-md bg-muted" />
+          <div key={i} className="h-72 animate-pulse rounded-md bg-muted" />
         ))}
       </div>
     </div>

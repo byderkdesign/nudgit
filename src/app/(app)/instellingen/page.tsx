@@ -9,14 +9,14 @@ export const metadata: Metadata = { title: "Instellingen – Nudgit" };
 export default function SettingsPage() {
   return (
     <>
-      <h1 className="text-3xl font-semibold tracking-tight">Instellingen</h1>
+      <h1 className="font-display text-5xl leading-none tracking-tight">Instellingen</h1>
       <p className="mt-1 mb-8 text-muted-foreground">Beheer je accountgegevens.</p>
       <Suspense fallback={<div className="h-40 max-w-md animate-pulse rounded-md bg-muted" />}>
         <ProfileSection />
       </Suspense>
 
       <section aria-labelledby="casevelden-titel" className="mt-12 border-t border-border pt-10">
-        <h2 id="casevelden-titel" className="text-lg font-semibold tracking-tight">
+        <h2 id="casevelden-titel" className="font-display text-2xl leading-tight tracking-tight">
           Casevelden
         </h2>
         <p className="mt-1 mb-6 max-w-xl text-sm text-muted-foreground">

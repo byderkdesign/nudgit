@@ -25,6 +25,10 @@ export type CaseSummary = {
   updatedAt: string;
   resultCount: number;
   headline: CaseResult | null;
+  sector: string | null;
+  projectType: ProjectType | null;
+  /** Eerste "ná"-screenshot (of anders "vóór"), voor op de kaart. */
+  cover: { url: string; width: number; height: number } | null;
 };
 
 export type CaseImage = {
@@ -35,10 +39,8 @@ export type CaseImage = {
   height: number;
 };
 
-export type CaseDetail = Omit<CaseSummary, "headline" | "resultCount"> & {
+export type CaseDetail = Omit<CaseSummary, "headline" | "resultCount" | "cover"> & {
   websiteUrl: string | null;
-  sector: string | null;
-  projectType: ProjectType | null;
   duration: string | null;
   problem: string | null;
   approach: string | null;
@@ -70,6 +72,16 @@ function toResult(row: ResultRow): CaseResult {
   };
 }
 
+function toProjectType(value: string | null): ProjectType | null {
+  return (projectTypes as readonly string[]).includes(value ?? "") ? (value as ProjectType) : null;
+}
+
+function pickCover(images: { kind: string; path: string; width: number; height: number; created_at: string }[]) {
+  const sorted = [...images].sort((a, b) => a.created_at.localeCompare(b.created_at));
+  const image = sorted.find((i) => i.kind === "after") ?? sorted[0];
+  return image ? { url: caseImageUrl(image.path), width: image.width, height: image.height } : null;
+}
+
 const resultColumns = "id, label, unit, before_value, after_value, higher_is_better, period";
 
 /** Alle cases van de ingelogde gebruiker, laatst bijgewerkt eerst. */
@@ -78,7 +90,9 @@ export const getMyCases = cache(async (): Promise<CaseSummary[]> => {
   const supabase = await createClient();
   const { data, error } = await supabase
     .from("cases")
-    .select(`id, title, client_name, status, updated_at, case_results (${resultColumns})`)
+    .select(
+      `id, title, client_name, status, updated_at, sector, project_type, case_results (${resultColumns}), case_images (kind, path, width, height, created_at)`,
+    )
     .eq("user_id", user.id)
     .order("updated_at", { ascending: false })
     .limit(500);
@@ -95,6 +109,9 @@ export const getMyCases = cache(async (): Promise<CaseSummary[]> => {
       updatedAt: row.updated_at,
       resultCount: results.length,
       headline: pickHeadline(results),
+      sector: row.sector,
+      projectType: toProjectType(row.project_type),
+      cover: pickCover(row.case_images),
     };
   });
 });
@@ -124,9 +141,7 @@ export const getMyCase = cache(async (id: string): Promise<CaseDetail | null> =>
     clientName: data.client_name,
     websiteUrl: data.website_url,
     sector: data.sector,
-    projectType: (projectTypes as readonly string[]).includes(data.project_type ?? "")
-      ? (data.project_type as ProjectType)
-      : null,
+    projectType: toProjectType(data.project_type),
     duration: data.duration,
     problem: data.problem,
     approach: data.approach,
