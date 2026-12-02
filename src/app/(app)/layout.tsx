@@ -1,6 +1,6 @@
 import { Suspense } from "react";
 import { Logo } from "@/components/logo";
-import { AppNav } from "@/components/app/app-nav";
+import { AppNav, AppNavLinks } from "@/components/app/app-nav";
 import { UserMenu } from "@/components/app/user-menu";
 import { routes } from "@/lib/routes";
 
@@ -14,17 +14,19 @@ export default function AppLayout({ children }: LayoutProps<"/">) {
         Naar inhoud
       </a>
       <header className="border-b border-border">
-        <div className="mx-auto flex h-16 max-w-5xl items-center justify-between gap-4 px-6">
-          <div className="flex items-center gap-6">
+        <div className="mx-auto flex h-16 max-w-5xl items-center justify-between gap-3 px-4 sm:px-6">
+          <div className="flex min-w-0 items-center gap-3 sm:gap-6">
             <Logo href={routes.app} />
-            <AppNav />
+            <Suspense fallback={<AppNavLinks />}>
+              <AppNav />
+            </Suspense>
           </div>
           <Suspense fallback={<div className="h-9 w-24 animate-pulse rounded-md bg-muted" />}>
             <UserMenu />
           </Suspense>
         </div>
       </header>
-      <main id="inhoud" className="mx-auto w-full max-w-5xl flex-1 px-6 py-10">
+      <main id="inhoud" className="mx-auto w-full max-w-5xl flex-1 px-4 py-8 sm:px-6 sm:py-10">
         {children}
       </main>
     </div>

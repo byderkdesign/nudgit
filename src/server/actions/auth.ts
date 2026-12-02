@@ -5,7 +5,13 @@ import { createClient } from "@/lib/supabase/server";
 import { routes } from "@/lib/routes";
 import { safeRedirectPath } from "@/lib/safe-redirect";
 import { type FormState, toFieldErrors } from "@/lib/form-state";
-import { signInSchema, signUpSchema } from "@/lib/validation/auth";
+import {
+  forgotPasswordSchema,
+  setPasswordSchema,
+  signInSchema,
+  signUpSchema,
+} from "@/lib/validation/auth";
+import { requireUser } from "@/server/auth";
 import { getSiteUrl } from "@/server/site-url";
 
 type SignInField = "email" | "password";
@@ -96,4 +102,60 @@ export async function signOut() {
   const supabase = await createClient();
   await supabase.auth.signOut();
   redirect(routes.login);
+}
+
+export async function requestPasswordReset(
+  _prev: FormState<"email">,
+  formData: FormData,
+): Promise<FormState<"email">> {
+  const raw = { email: String(formData.get("email") ?? "") };
+  const parsed = forgotPasswordSchema.safeParse(raw);
+  if (!parsed.success) {
+    return { status: "error", fieldErrors: toFieldErrors<"email">(parsed.error.issues), values: raw };
+  }
+
+  const supabase = await createClient();
+  const siteUrl = await getSiteUrl();
+  const { error } = await supabase.auth.resetPasswordForEmail(parsed.data.email, {
+    redirectTo: `${siteUrl}${routes.authCallback}?next=${routes.setPassword}`,
+  });
+
+  if (error?.code === "over_email_send_rate_limit") {
+    return {
+      status: "error",
+      message: "Er zijn net te veel pogingen gedaan. Probeer het over een paar minuten opnieuw.",
+      values: raw,
+    };
+  }
+
+  // Altijd dezelfde melding, of het adres nu bestaat of niet (geen account-enumeratie).
+  return {
+    status: "success",
+    message: `Als er een account is voor ${parsed.data.email}, staat er nu een link in je inbox. Hij is 1 uur geldig.`,
+  };
+}
+
+export async function setNewPassword(
+  _prev: FormState<"password">,
+  formData: FormData,
+): Promise<FormState<"password">> {
+  await requireUser();
+  const parsed = setPasswordSchema.safeParse({ password: String(formData.get("password") ?? "") });
+  if (!parsed.success) {
+    return { status: "error", fieldErrors: toFieldErrors<"password">(parsed.error.issues) };
+  }
+
+  const supabase = await createClient();
+  const { error } = await supabase.auth.updateUser({ password: parsed.data.password });
+  if (error) {
+    const message =
+      error.code === "same_password"
+        ? "Dit is je huidige wachtwoord. Kies een nieuw wachtwoord."
+        : error.code === "weak_password"
+          ? "Kies een sterker wachtwoord, bijvoorbeeld een zin van een paar woorden."
+          : "Opslaan lukte niet. Vraag eventueel een nieuwe link aan.";
+    return { status: "error", message };
+  }
+
+  redirect(routes.app);
 }

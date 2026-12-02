@@ -13,6 +13,86 @@ export type Database = {
   };
   public: {
     Tables: {
+      cases: {
+        Row: {
+          id: string;
+          user_id: string;
+          title: string;
+          client_name: string | null;
+          website_url: string | null;
+          status: string;
+          created_at: string;
+          updated_at: string;
+        };
+        Insert: {
+          id?: string;
+          user_id?: string;
+          title: string;
+          client_name?: string | null;
+          website_url?: string | null;
+          status?: string;
+          created_at?: string;
+          updated_at?: string;
+        };
+        Update: {
+          id?: string;
+          user_id?: string;
+          title?: string;
+          client_name?: string | null;
+          website_url?: string | null;
+          status?: string;
+          created_at?: string;
+          updated_at?: string;
+        };
+        Relationships: [];
+      };
+      case_results: {
+        Row: {
+          id: string;
+          case_id: string;
+          user_id: string;
+          label: string;
+          unit: string;
+          before_value: number;
+          after_value: number;
+          higher_is_better: boolean;
+          period: string | null;
+          created_at: string;
+        };
+        Insert: {
+          id?: string;
+          case_id: string;
+          user_id?: string;
+          label: string;
+          unit?: string;
+          before_value: number;
+          after_value: number;
+          higher_is_better?: boolean;
+          period?: string | null;
+          created_at?: string;
+        };
+        Update: {
+          id?: string;
+          case_id?: string;
+          user_id?: string;
+          label?: string;
+          unit?: string;
+          before_value?: number;
+          after_value?: number;
+          higher_is_better?: boolean;
+          period?: string | null;
+          created_at?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "case_results_case_id_fkey";
+            columns: ["case_id"];
+            isOneToOne: false;
+            referencedRelation: "cases";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
       profiles: {
         Row: {
           id: string;
