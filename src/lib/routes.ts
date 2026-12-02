@@ -5,6 +5,8 @@ export const routes = {
   newCase: "/cases/nieuw",
   login: "/inloggen",
   signup: "/registreren",
+  forgotPassword: "/wachtwoord-vergeten",
+  setPassword: "/wachtwoord-instellen",
   authCallback: "/auth/callback",
   authConfirm: "/auth/confirm",
   authError: "/auth/fout",
@@ -17,7 +19,7 @@ export const caseRoute = (id: string) => `/cases/${id}`;
 export const marketingUrl = "https://nudgit.nl";
 
 /** Routes die ingelogde gebruikers niet meer hoeven te zien. */
-export const guestOnlyRoutes = [routes.login, routes.signup];
+export const guestOnlyRoutes = [routes.login, routes.signup, routes.forgotPassword];
 
 /**
  * Routes die zonder login bereikbaar zijn. Alles daarbuiten is beschermd
