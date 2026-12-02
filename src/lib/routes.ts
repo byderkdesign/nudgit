@@ -2,6 +2,7 @@
 export const routes = {
   app: "/",
   settings: "/instellingen",
+  newCase: "/cases/nieuw",
   login: "/inloggen",
   signup: "/registreren",
   authCallback: "/auth/callback",
@@ -9,7 +10,10 @@ export const routes = {
   authError: "/auth/fout",
 } as const;
 
-/** Publieke marketingsite (Webflow). */
+/** Detailpagina van één case. */
+export const caseRoute = (id: string) => `/cases/${id}`;
+
+/** Publieke marketingsite (Next.js, zelfde repo). */
 export const marketingUrl = "https://nudgit.nl";
 
 /** Routes die ingelogde gebruikers niet meer hoeven te zien. */

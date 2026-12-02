@@ -3,6 +3,8 @@ import { cn } from "@/lib/cn";
 
 type FieldProps = React.ComponentProps<"input"> & {
   label: string;
+  /** Toont "(optioneel)" achter het label. */
+  optional?: boolean;
   hint?: string;
   error?: string;
 };
@@ -11,7 +13,7 @@ type FieldProps = React.ComponentProps<"input"> & {
  * Invoerveld met label, hulptekst en foutmelding, correct gekoppeld
  * voor screenreaders (aria-invalid + aria-describedby).
  */
-export function Field({ label, hint, error, id, className, ...props }: FieldProps) {
+export function Field({ label, optional, hint, error, id, className, ...props }: FieldProps) {
   const generatedId = useId();
   const inputId = id ?? generatedId;
   const hintId = hint ? `${inputId}-hint` : undefined;
@@ -21,6 +23,7 @@ export function Field({ label, hint, error, id, className, ...props }: FieldProp
     <div className="flex flex-col gap-1.5">
       <label htmlFor={inputId} className="text-sm font-medium">
         {label}
+        {optional && <span className="font-normal text-muted-foreground"> (optioneel)</span>}
       </label>
       <input
         id={inputId}

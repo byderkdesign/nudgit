@@ -1,6 +1,6 @@
 import { Suspense } from "react";
 import { Logo } from "@/components/logo";
-import { AppNav } from "@/components/app/app-nav";
+import { AppNav, AppNavLinks } from "@/components/app/app-nav";
 import { UserMenu } from "@/components/app/user-menu";
 import { routes } from "@/lib/routes";
 
@@ -17,7 +17,9 @@ export default function AppLayout({ children }: LayoutProps<"/">) {
         <div className="mx-auto flex h-16 max-w-5xl items-center justify-between gap-4 px-6">
           <div className="flex items-center gap-6">
             <Logo href={routes.app} />
-            <AppNav />
+            <Suspense fallback={<AppNavLinks />}>
+              <AppNav />
+            </Suspense>
           </div>
           <Suspense fallback={<div className="h-9 w-24 animate-pulse rounded-md bg-muted" />}>
             <UserMenu />
