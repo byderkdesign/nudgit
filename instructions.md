@@ -166,3 +166,17 @@ Doel: wie een team verlaat (zzp'er na een klus, werknemer na ontslag), kan het e
 - De **Stripe-webhook** schrijft het plan van een gebruiker naar Supabase. Dat is de enige bron van waarheid.
 - **RLS dwingt de limieten af** (zoals het aantal cases), zodat ze niet via de client te omzeilen zijn.
 - De app gebruikt het plan **alleen voor UX**: knoppen tonen of verbergen, upgrade-meldingen. Nooit als beveiliging.
+
+## MVP: cases met resultaten
+
+Volgorde van bouwen (eerste versie staat in `supabase/migrations/20261202200000_cases.sql`):
+1. **Dashboard + cases** (klaar): overzicht met statistieken, lege staat, case aanmaken/bewerken/verwijderen, resultaten vóór/ná met live voorbeeld.
+2. **Screenshots** per case (Storage, WebP max 2000 px, zie Uploads).
+3. **Publieke casepagina** (`/p/[slug]`, statisch + ISR) en publiceren, met plan-limiet via RLS.
+4. **Stripe + plannen** (webhook → `subscriptions`), daarna klantquotes en statistieken.
+
+Afspraken in de data:
+- `cases.status` en `cases.user_id` kan de client niet zetten (kolomrechten). Publiceren komt via een server-route die het plan controleert.
+- Misbruikgrenzen via RLS: max. 500 cases per gebruiker, max. 12 resultaten per case. Plan-limieten komen er los bovenop.
+- Resultaten: `unit` (`percent`, `euro`, `number`, `seconds`) en `higher_is_better`; de verandering wordt berekend in `src/lib/results.ts`, nooit opgeslagen.
+- Bij teams komt er `workspace_id` bij (zie "Cases meenemen").

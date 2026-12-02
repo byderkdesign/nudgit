@@ -14,8 +14,8 @@ export default function AppLayout({ children }: LayoutProps<"/">) {
         Naar inhoud
       </a>
       <header className="border-b border-border">
-        <div className="mx-auto flex h-16 max-w-5xl items-center justify-between gap-4 px-6">
-          <div className="flex items-center gap-6">
+        <div className="mx-auto flex h-16 max-w-5xl items-center justify-between gap-3 px-4 sm:px-6">
+          <div className="flex min-w-0 items-center gap-3 sm:gap-6">
             <Logo href={routes.app} />
             <Suspense fallback={<AppNavLinks />}>
               <AppNav />
@@ -26,7 +26,7 @@ export default function AppLayout({ children }: LayoutProps<"/">) {
           </Suspense>
         </div>
       </header>
-      <main id="inhoud" className="mx-auto w-full max-w-5xl flex-1 px-6 py-10">
+      <main id="inhoud" className="mx-auto w-full max-w-5xl flex-1 px-4 py-8 sm:px-6 sm:py-10">
         {children}
       </main>
     </div>

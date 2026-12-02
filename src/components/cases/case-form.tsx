@@ -33,7 +33,7 @@ export function CaseForm({ action, mode, defaults }: CaseFormProps) {
         autoFocus={mode === "create"}
         autoComplete="off"
         maxLength={120}
-        hint="Bijvoorbeeld: Nieuwe webshop voor Bakkerij Jansen"
+        hint={mode === "create" ? "Bijvoorbeeld: Nieuwe webshop voor Bakkerij Jansen" : undefined}
         defaultValue={values?.title}
         error={state.fieldErrors?.title}
       />

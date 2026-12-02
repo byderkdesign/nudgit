@@ -124,7 +124,7 @@ export function ResultForm({ action, isFirst }: { action: ResultAction; isFirst:
           required
           inputMode="decimal"
           autoComplete="off"
-          placeholder={draft.unit === "euro" ? "1.250" : "2,1"}
+          placeholder={draft.unit === "euro" ? "Bijv. 1.250" : "Bijv. 2,1"}
           value={draft.before}
           onChange={(e) => set({ before: e.target.value })}
           error={error?.fieldErrors?.beforeValue}
@@ -135,7 +135,7 @@ export function ResultForm({ action, isFirst }: { action: ResultAction; isFirst:
           required
           inputMode="decimal"
           autoComplete="off"
-          placeholder={draft.unit === "euro" ? "1.900" : "3,4"}
+          placeholder={draft.unit === "euro" ? "Bijv. 1.900" : "Bijv. 3,4"}
           value={draft.after}
           onChange={(e) => set({ after: e.target.value })}
           error={error?.fieldErrors?.afterValue}
@@ -144,7 +144,7 @@ export function ResultForm({ action, isFirst }: { action: ResultAction; isFirst:
 
       <fieldset className="flex flex-col gap-2">
         <legend className="mb-1.5 text-sm font-medium">Wat is beter?</legend>
-        <div className="inline-flex w-full rounded-md border border-border p-1 sm:w-auto">
+        <div className="inline-flex w-full rounded-md border border-border p-1 sm:w-auto sm:self-start">
           {[
             { value: true, label: "Hoger is beter" },
             { value: false, label: "Lager is beter" },

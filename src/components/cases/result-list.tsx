@@ -16,11 +16,11 @@ export function ResultList({ results }: { results: CaseResult[] }) {
             {formatValue(result.beforeValue, result.unit)} → {formatValue(result.afterValue, result.unit)}
             {result.period && <span className="tabular-nums"> · {result.period}</span>}
           </p>
-          <form action={deleteResult} className="absolute right-2 top-2">
+          <form action={deleteResult} className="absolute right-1.5 top-1.5">
             <input type="hidden" name="resultId" value={result.id} />
             <SubmitButton
               variant="ghost"
-              className="size-9 px-0 text-muted-foreground hover:text-danger"
+              className="w-11 px-0! text-muted-foreground hover:text-danger"
               aria-label={`Resultaat “${result.label}” verwijderen`}
               title="Verwijderen"
             >

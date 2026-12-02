@@ -10,7 +10,7 @@ export async function UserMenu() {
         {profile.fullName ?? profile.email}
       </span>
       <form action={signOut}>
-        <Button type="submit" variant="secondary" className="h-9">
+        <Button type="submit" variant="secondary" className="h-10! px-3! sm:px-4!">
           Uitloggen
         </Button>
       </form>

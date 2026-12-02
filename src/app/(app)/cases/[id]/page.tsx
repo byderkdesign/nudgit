@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
+import { connection } from "next/server";
 import { addResult, updateCase } from "@/server/actions/cases";
 import { getMyCase } from "@/server/data/cases";
 import { formatRelativeTime } from "@/lib/relative-time";
@@ -26,6 +27,7 @@ export default function CasePage({ params }: PageProps<"/cases/[id]">) {
 }
 
 async function CaseDetail({ params }: Pick<PageProps<"/cases/[id]">, "params">) {
+  await connection();
   const { id } = await params;
   const item = await getMyCase(id);
   if (!item) notFound();
@@ -62,7 +64,7 @@ async function CaseDetail({ params }: Pick<PageProps<"/cases/[id]">, "params">) 
         </h2>
         <p className="mt-1 text-sm text-muted-foreground">
           {hasResults
-            ? "Het sterkste resultaat komt bovenaan je case te staan."
+            ? "Je sterkste resultaat zie je terug in je overzicht."
             : "Wat veranderde er door je ontwerp? Vergelijk een cijfer van vóór en ná de livegang."}
         </p>
         {hasResults && (

@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
+import { connection } from "next/server";
 import { routes } from "@/lib/routes";
 import { computeChange, pickHeadline } from "@/lib/results";
 import { getMyProfile } from "@/server/data/profiles";
@@ -21,6 +22,8 @@ export default function DashboardPage() {
 }
 
 async function Dashboard() {
+  // "Bijgewerkt 2 uur geleden" hangt af van het moment van opvragen.
+  await connection();
   const [profile, cases] = await Promise.all([getMyProfile(), getMyCases()]);
   const firstName = profile.fullName?.split(" ")[0];
   const hasCases = cases.length > 0;

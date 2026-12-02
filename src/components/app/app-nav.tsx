@@ -28,7 +28,7 @@ export function AppNavLinks({ pathname = null }: { pathname?: string | null }) {
             href={item.href}
             aria-current={active ? "page" : undefined}
             className={cn(
-              "rounded-md px-3 py-2 text-sm font-medium transition",
+              "rounded-md px-2.5 py-2 text-sm font-medium transition sm:px-3",
               "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
               active ? "bg-muted text-foreground" : "text-muted-foreground hover:text-foreground",
             )}
