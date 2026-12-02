@@ -167,13 +167,36 @@ Doel: wie een team verlaat (zzp'er na een klus, werknemer na ontslag), kan het e
 - **RLS dwingt de limieten af** (zoals het aantal cases), zodat ze niet via de client te omzeilen zijn.
 - De app gebruikt het plan **alleen voor UX**: knoppen tonen of verbergen, upgrade-meldingen. Nooit als beveiliging.
 
+## Product en roadmap
+
+Vastgelegd op 2 december 2026 na een gesprek met Derk.
+
+**Doel:** designers gebruiken Nudgit als portfolio om nieuw werk binnen te halen. Een case bewijst met cijfers wat een ontwerp opleverde.
+
+### Een case is een volledig verhaal
+- Sector, type project (redesign, nieuwe website, webshop, landingspagina, anders), looptijd
+- Probleem, aanpak en de rol van de designer
+- Voor/na-screenshots (WebP, max. 2000 px, zie Uploads)
+- Resultaten: handmatig én via koppelingen. Eerste koppeling: **PageSpeed** (meting vóór en na)
+- Klantquote: de klant krijgt een **link om zelf de quote in te vullen en goed te keuren**
+
+**Geen enkel veld is verplicht** (behalve een naam voor de case). In Instellingen zet de gebruiker per veld aan of uit welke velden hij gebruikt; uitgezette velden verdwijnen uit het formulier en de casepagina. Nieuwe velden staan standaard aan.
+
+### Case maken
+In **korte stappen** (wizard) met tussentijds opslaan, niet één lang formulier. Elke stap slaat op; je kunt altijd stoppen en later verdergaan. Stappen zonder aangezette velden worden overgeslagen.
+
+### Volgorde
+1. Dashboard + cases met resultaten (PR #1)
+2. Case-inhoud: wizard, velden, veldinstellingen
+3. Voor/na-screenshots
+4. PageSpeed-koppeling (vóór/na-meting)
+5. Quote-link voor de klant (invullen + goedkeuren)
+6. Profielpagina met alle cases, filterbaar per sector, standaard op een Nudgit-adres; eigen domein voor Pro
+7. Publiceren met plan-limieten, daarna Stripe
+
 ## MVP: cases met resultaten
 
-Volgorde van bouwen (eerste versie staat in `supabase/migrations/20261202200000_cases.sql`):
-1. **Dashboard + cases** (klaar): overzicht met statistieken, lege staat, case aanmaken/bewerken/verwijderen, resultaten vóór/ná met live voorbeeld.
-2. **Screenshots** per case (Storage, WebP max 2000 px, zie Uploads).
-3. **Publieke casepagina** (`/p/[slug]`, statisch + ISR) en publiceren, met plan-limiet via RLS.
-4. **Stripe + plannen** (webhook → `subscriptions`), daarna klantquotes en statistieken.
+Zie "Product en roadmap" hierboven voor de volgorde.
 
 Afspraken in de data:
 - `cases.status` en `cases.user_id` kan de client niet zetten (kolomrechten). Publiceren komt via een server-route die het plan controleert.

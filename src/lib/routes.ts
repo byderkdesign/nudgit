@@ -15,6 +15,9 @@ export const routes = {
 /** Detailpagina van één case. */
 export const caseRoute = (id: string) => `/cases/${id}`;
 
+/** Een stap van de case-wizard. */
+export const caseStepRoute = (id: string, step: "basis" | "verhaal" | "resultaten") => `/cases/${id}/stap/${step}`;
+
 /** Publieke marketingsite (Next.js, zelfde repo). */
 export const marketingUrl = "https://nudgit.nl";
 

@@ -1,6 +1,7 @@
 import { z } from "zod";
 import { parseDutchNumber } from "@/lib/number";
 import { resultUnits } from "@/lib/results";
+import { projectTypes } from "@/lib/case-fields";
 
 const optionalText = (max: number, message: string) =>
   z
@@ -66,4 +67,25 @@ export const resultSchema = z.object({
   afterValue: numberField("Vul de waarde van ná je ontwerp in."),
   higherIsBetter: z.enum(["true", "false"]).transform((value) => value === "true"),
   period: optionalText(80, "Maximaal 80 tekens."),
+});
+
+/** Stap 1: basis. Velden die uit staan komen niet mee en blijven ongewijzigd. */
+export const caseBasisSchema = caseSchema.extend({
+  sector: optionalText(60, "De sector mag maximaal 60 tekens zijn.").optional(),
+  projectType: z
+    .union([z.enum(projectTypes), z.literal("")])
+    .transform((value) => (value === "" ? null : value))
+    .optional(),
+});
+
+/** Stap 2: het verhaal. */
+export const caseStorySchema = z.object({
+  duration: optionalText(40, "Maximaal 40 tekens, bijvoorbeeld: 6 weken.").optional(),
+  problem: optionalText(2000, "Maximaal 2000 tekens. Houd het kort en krachtig.").optional(),
+  approach: optionalText(2000, "Maximaal 2000 tekens. Houd het kort en krachtig.").optional(),
+  role: optionalText(1000, "Maximaal 1000 tekens.").optional(),
+});
+
+export const caseFieldSettingsSchema = z.object({
+  disabled: z.array(z.enum(["sector", "projectType", "duration", "problem", "approach", "role", "results"])).max(20),
 });

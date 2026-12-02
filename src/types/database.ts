@@ -15,6 +15,12 @@ export type Database = {
     Tables: {
       cases: {
         Row: {
+          sector: string | null;
+          project_type: string | null;
+          duration: string | null;
+          problem: string | null;
+          approach: string | null;
+          role: string | null;
           id: string;
           user_id: string;
           title: string;
@@ -25,6 +31,12 @@ export type Database = {
           updated_at: string;
         };
         Insert: {
+          sector?: string | null;
+          project_type?: string | null;
+          duration?: string | null;
+          problem?: string | null;
+          approach?: string | null;
+          role?: string | null;
           id?: string;
           user_id?: string;
           title: string;
@@ -35,6 +47,12 @@ export type Database = {
           updated_at?: string;
         };
         Update: {
+          sector?: string | null;
+          project_type?: string | null;
+          duration?: string | null;
+          problem?: string | null;
+          approach?: string | null;
+          role?: string | null;
           id?: string;
           user_id?: string;
           title?: string;
@@ -97,18 +115,21 @@ export type Database = {
         Row: {
           id: string;
           full_name: string | null;
+          disabled_case_fields: string[];
           created_at: string;
           updated_at: string;
         };
         Insert: {
           id: string;
           full_name?: string | null;
+          disabled_case_fields?: string[];
           created_at?: string;
           updated_at?: string;
         };
         Update: {
           id?: string;
           full_name?: string | null;
+          disabled_case_fields?: string[];
           created_at?: string;
           updated_at?: string;
         };

@@ -3,46 +3,71 @@
 import { redirect } from "next/navigation";
 import { refresh } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
-import { caseRoute, routes } from "@/lib/routes";
+import type { z } from "zod";
+import { caseRoute, caseStepRoute, routes } from "@/lib/routes";
+import { activeSteps, type CaseStep } from "@/lib/case-fields";
 import { type FormState, toFieldErrors } from "@/lib/form-state";
-import { caseIdSchema, caseSchema, resultSchema } from "@/lib/validation/cases";
+import {
+  caseBasisSchema,
+  caseFieldSettingsSchema,
+  caseIdSchema,
+  caseStorySchema,
+  resultSchema,
+} from "@/lib/validation/cases";
+import { getMyProfile } from "@/server/data/profiles";
 import { requireUser } from "@/server/auth";
 
-type CaseField = "title" | "clientName" | "websiteUrl";
+type BasisField = "title" | "clientName" | "websiteUrl" | "sector" | "projectType";
+type StoryField = "duration" | "problem" | "approach" | "role";
 type ResultField = "label" | "unit" | "beforeValue" | "afterValue" | "higherIsBetter" | "period";
 
 /** Postgres-code voor "rij geweigerd door RLS". */
 const RLS_VIOLATION = "42501";
 
-function readCaseForm(formData: FormData) {
+/** Alleen velden die in het formulier stonden; uitgezette velden blijven ongemoeid. */
+function readPresent<K extends string>(formData: FormData, keys: readonly K[]) {
+  const values: Partial<Record<K, string>> = {};
+  for (const key of keys) {
+    if (formData.has(key)) values[key] = String(formData.get(key) ?? "");
+  }
+  return values;
+}
+
+const basisKeys = ["title", "clientName", "websiteUrl", "sector", "projectType"] as const;
+const storyKeys = ["duration", "problem", "approach", "role"] as const;
+
+function basisColumns(data: z.output<typeof caseBasisSchema>) {
   return {
-    title: String(formData.get("title") ?? ""),
-    clientName: String(formData.get("clientName") ?? ""),
-    websiteUrl: String(formData.get("websiteUrl") ?? ""),
+    title: data.title,
+    client_name: data.clientName,
+    website_url: data.websiteUrl,
+    ...(data.sector !== undefined && { sector: data.sector }),
+    ...(data.projectType !== undefined && { project_type: data.projectType }),
   };
 }
 
+/** Na opslaan: volgende stap, of terug naar de case bij "Opslaan en sluiten" of de laatste stap. */
+async function nextLocation(caseId: string, current: CaseStep, intent: FormDataEntryValue | null) {
+  if (intent === "close") return caseRoute(caseId);
+  const { caseFields } = await getMyProfile();
+  const steps = activeSteps(caseFields);
+  const next = steps[steps.indexOf(current) + 1];
+  return next ? caseStepRoute(caseId, next) : caseRoute(caseId);
+}
+
 export async function createCase(
-  _prev: FormState<CaseField>,
+  _prev: FormState<BasisField>,
   formData: FormData,
-): Promise<FormState<CaseField>> {
+): Promise<FormState<BasisField>> {
   await requireUser();
-  const raw = readCaseForm(formData);
-  const parsed = caseSchema.safeParse(raw);
+  const raw = readPresent(formData, basisKeys);
+  const parsed = caseBasisSchema.safeParse({ title: "", clientName: "", websiteUrl: "", ...raw });
   if (!parsed.success) {
-    return { status: "error", fieldErrors: toFieldErrors<CaseField>(parsed.error.issues), values: raw };
+    return { status: "error", fieldErrors: toFieldErrors<BasisField>(parsed.error.issues), values: raw };
   }
 
   const supabase = await createClient();
-  const { data, error } = await supabase
-    .from("cases")
-    .insert({
-      title: parsed.data.title,
-      client_name: parsed.data.clientName,
-      website_url: parsed.data.websiteUrl,
-    })
-    .select("id")
-    .single();
+  const { data, error } = await supabase.from("cases").insert(basisColumns(parsed.data)).select("id").single();
 
   if (error || !data) {
     const message =
@@ -52,46 +77,62 @@ export async function createCase(
     return { status: "error", message, values: raw };
   }
 
-  redirect(caseRoute(data.id));
+  redirect(await nextLocation(data.id, "basis", formData.get("intent")));
 }
 
-export async function updateCase(
+export async function saveCaseBasis(
   caseId: string,
-  _prev: FormState<CaseField>,
+  _prev: FormState<BasisField>,
   formData: FormData,
-): Promise<FormState<CaseField>> {
+): Promise<FormState<BasisField>> {
   const user = await requireUser();
-  const raw = readCaseForm(formData);
+  const raw = readPresent(formData, basisKeys);
   const id = caseIdSchema.safeParse(caseId);
-  const parsed = caseSchema.safeParse(raw);
   if (!id.success) return { status: "error", message: "Deze case bestaat niet meer.", values: raw };
+  const parsed = caseBasisSchema.safeParse({ title: "", clientName: "", websiteUrl: "", ...raw });
   if (!parsed.success) {
-    return { status: "error", fieldErrors: toFieldErrors<CaseField>(parsed.error.issues), values: raw };
+    return { status: "error", fieldErrors: toFieldErrors<BasisField>(parsed.error.issues), values: raw };
   }
 
   const supabase = await createClient();
   const { error } = await supabase
     .from("cases")
-    .update({
-      title: parsed.data.title,
-      client_name: parsed.data.clientName,
-      website_url: parsed.data.websiteUrl,
-    })
+    .update(basisColumns(parsed.data))
     .eq("id", id.data)
     .eq("user_id", user.id);
-
   if (error) return { status: "error", message: "Opslaan lukte niet. Probeer het opnieuw.", values: raw };
 
-  refresh();
-  return {
-    status: "success",
-    message: "Wijzigingen opgeslagen.",
-    values: {
-      title: parsed.data.title,
-      clientName: parsed.data.clientName ?? "",
-      websiteUrl: parsed.data.websiteUrl ?? "",
-    },
+  redirect(await nextLocation(id.data, "basis", formData.get("intent")));
+}
+
+export async function saveCaseStory(
+  caseId: string,
+  _prev: FormState<StoryField>,
+  formData: FormData,
+): Promise<FormState<StoryField>> {
+  const user = await requireUser();
+  const raw = readPresent(formData, storyKeys);
+  const id = caseIdSchema.safeParse(caseId);
+  if (!id.success) return { status: "error", message: "Deze case bestaat niet meer.", values: raw };
+  const parsed = caseStorySchema.safeParse(raw);
+  if (!parsed.success) {
+    return { status: "error", fieldErrors: toFieldErrors<StoryField>(parsed.error.issues), values: raw };
+  }
+
+  const { duration, problem, approach, role } = parsed.data;
+  const update = {
+    ...(duration !== undefined && { duration }),
+    ...(problem !== undefined && { problem }),
+    ...(approach !== undefined && { approach }),
+    ...(role !== undefined && { role }),
   };
+  if (Object.keys(update).length > 0) {
+    const supabase = await createClient();
+    const { error } = await supabase.from("cases").update(update).eq("id", id.data).eq("user_id", user.id);
+    if (error) return { status: "error", message: "Opslaan lukte niet. Probeer het opnieuw.", values: raw };
+  }
+
+  redirect(await nextLocation(id.data, "verhaal", formData.get("intent")));
 }
 
 export async function deleteCase(formData: FormData) {
@@ -158,4 +199,26 @@ export async function deleteResult(formData: FormData) {
   const { error } = await supabase.from("case_results").delete().eq("id", id.data).eq("user_id", user.id);
   if (error) throw new Error("Verwijderen lukte niet.");
   refresh();
+}
+
+export async function updateCaseFieldSettings(
+  _prev: FormState,
+  formData: FormData,
+): Promise<FormState> {
+  const user = await requireUser();
+  // Het formulier stuurt de aangezette velden; alles wat niet aan staat is uit.
+  const enabled = formData.getAll("enabled").map(String);
+  const all = ["sector", "projectType", "duration", "problem", "approach", "role", "results"];
+  const parsed = caseFieldSettingsSchema.safeParse({ disabled: all.filter((key) => !enabled.includes(key)) });
+  if (!parsed.success) return { status: "error", message: "Opslaan lukte niet. Probeer het opnieuw." };
+
+  const supabase = await createClient();
+  const { error } = await supabase
+    .from("profiles")
+    .update({ disabled_case_fields: parsed.data.disabled })
+    .eq("id", user.id);
+  if (error) return { status: "error", message: "Opslaan lukte niet. Probeer het opnieuw." };
+
+  refresh();
+  return { status: "success", message: "Je casevelden zijn opgeslagen." };
 }
