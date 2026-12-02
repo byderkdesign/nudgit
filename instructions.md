@@ -31,12 +31,14 @@ Nudgit is vooral lezen van portfoliopagina's. Dat schaalt goed; het risico zit i
 - Afbeeldingen worden automatisch omgezet naar **WebP** en verkleind tot **maximaal 2000 px breed** (verhouding behouden, nooit vergroten).
 - Doel: rond de 300 KB per afbeelding.
 - Dit kost geen servercapaciteit en maakt de upload sneller.
+- Browsers zonder eigen WebP-encoder (oudere Safari) gebruiken `@jsquash/webp` (WASM), alleen geladen als het nodig is. Zie `src/lib/image-to-webp.ts`.
 - UX: de gebruiker hoeft niets te doen. Toon alleen een korte voortgangsbalk en een duidelijke foutmelding als iets misgaat (bijvoorbeeld een niet-ondersteund bestandstype).
 
 ### Op de server
 - Dwing een **maximale bestandsgrootte** af (bijvoorbeeld via de limiet op de Storage-bucket), zodat niemand de compressie kan omzeilen.
 - Sta alleen afbeeldingstypes toe (MIME-type whitelist op de bucket).
 - Beveilig de bucket met RLS-policies: gebruikers mogen alleen in hun eigen map schrijven.
+- Bucket `case-images`: alleen `image/webp`, max. 1,5 MB, pad `{user_id}/{case_id}/{uuid}.webp`. Bij het verwijderen van een afbeelding of case worden de bestanden ook uit Storage gehaald.
 
 ## Prijzen en kosten
 

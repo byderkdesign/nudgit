@@ -1,3 +1,5 @@
+import type { CaseStep } from "@/lib/case-fields";
+
 /** Eén plek voor alle routes, zodat links nooit uit elkaar lopen. */
 export const routes = {
   app: "/",
@@ -16,7 +18,7 @@ export const routes = {
 export const caseRoute = (id: string) => `/cases/${id}`;
 
 /** Een stap van de case-wizard. */
-export const caseStepRoute = (id: string, step: "basis" | "verhaal" | "resultaten") => `/cases/${id}/stap/${step}`;
+export const caseStepRoute = (id: string, step: CaseStep) => `/cases/${id}/stap/${step}`;
 
 /** Publieke marketingsite (Next.js, zelfde repo). */
 export const marketingUrl = "https://nudgit.nl";

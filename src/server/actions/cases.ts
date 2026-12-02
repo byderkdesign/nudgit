@@ -5,16 +5,18 @@ import { refresh } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
 import type { z } from "zod";
 import { caseRoute, caseStepRoute, routes } from "@/lib/routes";
-import { activeSteps, type CaseStep } from "@/lib/case-fields";
+import { activeSteps, caseFieldKeys, type CaseStep } from "@/lib/case-fields";
 import { type FormState, toFieldErrors } from "@/lib/form-state";
 import {
   caseBasisSchema,
   caseFieldSettingsSchema,
   caseIdSchema,
+  caseImageSchema,
   caseStorySchema,
   resultSchema,
 } from "@/lib/validation/cases";
 import { getMyProfile } from "@/server/data/profiles";
+import { CASE_IMAGES_BUCKET, isValidCaseImagePath } from "@/lib/case-images";
 import { requireUser } from "@/server/auth";
 
 type BasisField = "title" | "clientName" | "websiteUrl" | "sector" | "projectType";
@@ -140,10 +142,68 @@ export async function deleteCase(formData: FormData) {
   const id = caseIdSchema.safeParse(formData.get("caseId"));
   if (id.success) {
     const supabase = await createClient();
+    // Eerst de bestanden, anders blijven ze als wees achter in Storage.
+    const { data: images } = await supabase
+      .from("case_images")
+      .select("path")
+      .eq("case_id", id.data)
+      .eq("user_id", user.id);
+    if (images && images.length > 0) {
+      await supabase.storage.from(CASE_IMAGES_BUCKET).remove(images.map((image) => image.path));
+    }
     const { error } = await supabase.from("cases").delete().eq("id", id.data).eq("user_id", user.id);
     if (error) throw new Error("Verwijderen lukte niet.");
   }
   redirect(routes.app);
+}
+
+/** Na een upload vanuit de browser: de afbeelding aan de case koppelen. */
+export async function registerCaseImage(
+  caseId: string,
+  input: { kind: string; path: string; width: number; height: number },
+): Promise<{ ok: true } | { ok: false; message: string }> {
+  const user = await requireUser();
+  const id = caseIdSchema.safeParse(caseId);
+  const parsed = caseImageSchema.safeParse(input);
+  const supabase = await createClient();
+
+  if (!id.success || !parsed.success || !isValidCaseImagePath(parsed.data.path, user.id, id.data)) {
+    if (typeof input?.path === "string" && input.path.startsWith(`${user.id}/`)) {
+      await supabase.storage.from(CASE_IMAGES_BUCKET).remove([input.path]);
+    }
+    return { ok: false, message: "Deze afbeelding kon niet worden opgeslagen." };
+  }
+
+  const { error } = await supabase.from("case_images").insert({ case_id: id.data, ...parsed.data });
+  if (error) {
+    await supabase.storage.from(CASE_IMAGES_BUCKET).remove([parsed.data.path]);
+    return {
+      ok: false,
+      message:
+        error.code === RLS_VIOLATION
+          ? "Je kunt maximaal 20 afbeeldingen per case toevoegen."
+          : "Opslaan lukte niet. Probeer het opnieuw.",
+    };
+  }
+
+  refresh();
+  return { ok: true };
+}
+
+export async function deleteCaseImage(formData: FormData) {
+  const user = await requireUser();
+  const id = caseIdSchema.safeParse(formData.get("imageId"));
+  if (!id.success) return;
+  const supabase = await createClient();
+  const { data } = await supabase
+    .from("case_images")
+    .delete()
+    .eq("id", id.data)
+    .eq("user_id", user.id)
+    .select("path")
+    .maybeSingle();
+  if (data) await supabase.storage.from(CASE_IMAGES_BUCKET).remove([data.path]);
+  refresh();
 }
 
 export async function addResult(
@@ -208,8 +268,9 @@ export async function updateCaseFieldSettings(
   const user = await requireUser();
   // Het formulier stuurt de aangezette velden; alles wat niet aan staat is uit.
   const enabled = formData.getAll("enabled").map(String);
-  const all = ["sector", "projectType", "duration", "problem", "approach", "role", "results"];
-  const parsed = caseFieldSettingsSchema.safeParse({ disabled: all.filter((key) => !enabled.includes(key)) });
+  const parsed = caseFieldSettingsSchema.safeParse({
+    disabled: caseFieldKeys.filter((key) => !enabled.includes(key)),
+  });
   if (!parsed.success) return { status: "error", message: "Opslaan lukte niet. Probeer het opnieuw." };
 
   const supabase = await createClient();

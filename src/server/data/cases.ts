@@ -1,6 +1,7 @@
 import "server-only";
 import { cache } from "react";
 import { createClient } from "@/lib/supabase/server";
+import { caseImageUrl } from "@/lib/case-images";
 import { requireUser } from "@/server/auth";
 import { caseIdSchema } from "@/lib/validation/cases";
 import { pickHeadline, resultUnits, type ResultUnit } from "@/lib/results";
@@ -26,6 +27,14 @@ export type CaseSummary = {
   headline: CaseResult | null;
 };
 
+export type CaseImage = {
+  id: string;
+  kind: "before" | "after";
+  url: string;
+  width: number;
+  height: number;
+};
+
 export type CaseDetail = Omit<CaseSummary, "headline" | "resultCount"> & {
   websiteUrl: string | null;
   sector: string | null;
@@ -34,6 +43,7 @@ export type CaseDetail = Omit<CaseSummary, "headline" | "resultCount"> & {
   problem: string | null;
   approach: string | null;
   role: string | null;
+  images: CaseImage[];
   results: CaseResult[];
 };
 
@@ -97,11 +107,12 @@ export const getMyCase = cache(async (id: string): Promise<CaseDetail | null> =>
   const { data, error } = await supabase
     .from("cases")
     .select(
-      `id, title, client_name, website_url, status, updated_at, sector, project_type, duration, problem, approach, role, case_results (${resultColumns})`,
+      `id, title, client_name, website_url, status, updated_at, sector, project_type, duration, problem, approach, role, case_results (${resultColumns}), case_images (id, kind, path, width, height, created_at)`,
     )
     .eq("id", id)
     .eq("user_id", user.id)
     .order("created_at", { referencedTable: "case_results", ascending: true })
+    .order("created_at", { referencedTable: "case_images", ascending: true })
     .maybeSingle();
 
   if (error) throw new Error("Case kon niet geladen worden.");
@@ -122,6 +133,13 @@ export const getMyCase = cache(async (id: string): Promise<CaseDetail | null> =>
     role: data.role,
     status: data.status === "published" ? "published" : "draft",
     updatedAt: data.updated_at,
+    images: data.case_images.map((image) => ({
+      id: image.id,
+      kind: image.kind === "after" ? "after" : "before",
+      url: caseImageUrl(image.path),
+      width: image.width,
+      height: image.height,
+    })),
     results: data.case_results.map(toResult),
   };
 });

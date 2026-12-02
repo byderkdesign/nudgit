@@ -1,7 +1,7 @@
 import { z } from "zod";
 import { parseDutchNumber } from "@/lib/number";
 import { resultUnits } from "@/lib/results";
-import { projectTypes } from "@/lib/case-fields";
+import { caseFieldKeys, projectTypes } from "@/lib/case-fields";
 
 const optionalText = (max: number, message: string) =>
   z
@@ -87,5 +87,12 @@ export const caseStorySchema = z.object({
 });
 
 export const caseFieldSettingsSchema = z.object({
-  disabled: z.array(z.enum(["sector", "projectType", "duration", "problem", "approach", "role", "results"])).max(20),
+  disabled: z.array(z.enum(caseFieldKeys)).max(20),
+});
+
+export const caseImageSchema = z.object({
+  kind: z.enum(["before", "after"]),
+  path: z.string().max(300),
+  width: z.number().int().min(1).max(2000),
+  height: z.number().int().min(1).max(20000),
 });

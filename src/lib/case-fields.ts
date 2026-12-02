@@ -3,15 +3,25 @@
  * welke stappen er dus zijn. Gebruikers kunnen velden uitzetten in Instellingen.
  */
 
-export const caseFieldKeys = ["sector", "projectType", "duration", "problem", "approach", "role", "results"] as const;
+export const caseFieldKeys = [
+  "sector",
+  "projectType",
+  "duration",
+  "problem",
+  "approach",
+  "role",
+  "screenshots",
+  "results",
+] as const;
 export type CaseFieldKey = (typeof caseFieldKeys)[number];
 
-export const caseSteps = ["basis", "verhaal", "resultaten"] as const;
+export const caseSteps = ["basis", "verhaal", "beelden", "resultaten"] as const;
 export type CaseStep = (typeof caseSteps)[number];
 
 export const stepLabels: Record<CaseStep, string> = {
   basis: "Basis",
   verhaal: "Verhaal",
+  beelden: "Beelden",
   resultaten: "Resultaten",
 };
 
@@ -22,6 +32,7 @@ export const caseFields: Record<CaseFieldKey, { label: string; description: stri
   problem: { label: "Probleem", description: "Wat er niet goed ging voordat jij begon.", step: "verhaal" },
   approach: { label: "Aanpak", description: "Wat je hebt gedaan en waarom.", step: "verhaal" },
   role: { label: "Jouw rol", description: "Wat jij precies deed, handig bij teamwerk.", step: "verhaal" },
+  screenshots: { label: "Screenshots", description: "Vóór en ná, zodat je het verschil ziet.", step: "beelden" },
   results: { label: "Resultaten", description: "Cijfers van vóór en ná je ontwerp.", step: "resultaten" },
 };
 
