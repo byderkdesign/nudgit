@@ -49,7 +49,7 @@ Nudgit is vooral lezen van portfoliopagina's. Dat schaalt goed; het risico zit i
 | Plan | Prijs | Voor wie | Wat zit erin |
 |---|---|---|---|
 | **Gratis** | €0 | Kennismaken | 1 à 2 publieke cases, Nudgit-branding |
-| **Archief** | €2 per maand of €19 per jaar | Wie cases meeneemt maar (nog) niet publiceert | Onbeperkt cases **privé** bewaren, niet publiek. Upgraden naar Pro zet ze in één klik live |
+| **Archief** | €19 per jaar (alleen jaarlijks, zie Betalingen) | Wie cases meeneemt maar (nog) niet publiceert | Onbeperkt cases **privé** bewaren, niet publiek. Upgraden naar Pro zet ze in één klik live |
 | **Pro** | €12 per maand of €99 per jaar | Zzp'ers en solo-designers | Onbeperkt publieke cases, eigen domein, geen branding, statistieken, klantquotes |
 | **Team** | €29 per maand voor 3 gebruikers, daarna €9 per extra gebruiker per maand (jaar: €290 + €90 per extra gebruiker) | Bureaus en teams | Alles van Pro, gedeelde werkruimte, rollen (eigenaar, beheerder, lid, freelancer), team-portfolio, meeneemregels |
 
@@ -57,6 +57,62 @@ Nudgit is vooral lezen van portfoliopagina's. Dat schaalt goed; het risico zit i
 - Facturatie Team: per gebruiker naar rato (prorated). Een lid verwijderen verlaagt de rekening vanaf de volgende periode.
 - Freelancers in een team tellen als gewone gebruiker zolang ze actief zijn. Het team betaalt.
 - Bouw limieten (aantal cases, gebruikers, publiek/privé) per plan instelbaar, en sla founding-status op zodat de vaste prijs behouden blijft.
+
+## Betalingen en facturen
+
+Bedragen gecontroleerd op 2 december 2026 via de prijspagina's van Stripe (NL), Mollie en Paddle.
+
+### Keuze: Stripe (Billing + Tax + Customer Portal)
+- **Kaart (EER):** 1,5% + €0,25. Premium/zakelijke kaarten: 2,8% + €0,25.
+- **iDEAL:** €0,29 per betaling. Gebruik iDEAL voor de **eerste** betaling en sla daarmee een SEPA-incassomandaat op voor de verlengingen.
+- **Stripe Billing (abonnementen):** 0,7% van het gefactureerde volume. Maakt bij elke betaling automatisch een factuur (PDF + e-mail) aan. Geen aparte Invoicing-fee nodig voor abonnementsfacturen.
+- **Stripe Tax:** 0,5% per transactie. Berekent btw per land en ondersteunt verleggen bij een geldig EU-btw-nummer.
+- **Customer Portal:** gratis. Klanten wijzigen daar zelf plan, betaalmethode en downloaden facturen. Niet zelf bouwen.
+- Geen maandkosten.
+
+### Waarom niet de alternatieven
+- **Mollie:** iets goedkoper per transactie (iDEAL €0,32, SEPA-incasso €0,35, kaart 1,8% + €0,25, geen Billing-fee), maar geen btw-berekening en geen goede automatische facturen. Daarvoor heb je dan een extra tool nodig (bijv. Moneybird, ca. €15–30 per maand). Pas interessant bij veel volume.
+- **Paddle (merchant of record):** 5% + $0,50 per transactie, inclusief alle btw-afhandeling en aangiftes wereldwijd. Bij kleine bedragen veel te duur (zie tabel). Pas overwegen bij veel verkoop buiten de EU (bijv. VS sales tax).
+- **Lemon Squeezy:** niet kiezen. Volgens recente berichten stopt de dienst.
+
+### Wat een abonnement netto kost (Stripe, EER-kaart, incl. Billing en Tax)
+Fees worden berekend over het bedrag **inclusief** 21% btw.
+
+| Plan | Klant betaalt | Stripe-kosten | % van je omzet | Paddle ter vergelijking |
+|---|---|---|---|---|
+| Archief €2/mnd | €2,42 | ca. €0,32 | **16%** | ca. 31% |
+| Archief €19/jaar | €22,99 | ca. €0,86 | 4,5% | ca. 8,5% |
+| Pro €12/mnd | €14,52 | ca. €0,64 | 5,3% | ca. 10% |
+| Pro €99/jaar | €119,79 | ca. €3,49 | 3,5% | ca. 6,6% |
+| Team €29/mnd | €35,09 | ca. €1,21 | 4,2% | ca. 7,8% |
+
+**Gevolgen:**
+- **Archief alleen per jaar aanbieden (€19/jaar).** Per maand gaat bijna een zesde naar transactiekosten.
+- Stuur actief aan op jaarbetaling (2 maanden gratis tonen, jaar standaard geselecteerd in de toggle).
+- Bij SEPA-incasso in plaats van kaart dalen de kosten verder.
+
+### Btw
+- Prijzen op de site **excl. btw** (doelgroep is zakelijk), met de prijs incl. btw er klein onder. Zo voorkom je verrassingen bij het afrekenen.
+- **NL-klant:** 21% btw.
+- **EU-bedrijf met geldig btw-nummer:** btw verlegd (0%), Stripe Tax controleert het nummer. Vermeld "Btw verlegd" op de factuur.
+- **EU-consument zonder btw-nummer:** btw van het land van de klant. Boven €10.000 grensoverschrijdende B2C-omzet per jaar: aanmelden voor de **OSS-regeling** bij de Belastingdienst en per kwartaal aangifte doen. Stripe Tax levert de rapportage.
+- **Buiten de EU:** meestal geen Nederlandse btw. Controleer lokale regels pas als dit veel omzet wordt.
+- Vraag bij het afrekenen altijd optioneel om bedrijfsnaam en btw-nummer.
+
+### Factuurvereisten (NL)
+Configureer Stripe zo dat elke factuur bevat:
+- Doorlopend, uniek factuurnummer en factuurdatum
+- Naam en adres van Nudgit én van de klant
+- KvK-nummer en btw-nummer van Nudgit
+- Btw-nummer van de klant bij verlegging, plus de tekst "Btw verlegd"
+- Omschrijving (plan + periode), bedrag excl. btw, btw-tarief, btw-bedrag en totaal
+- Facturen **7 jaar bewaren** (Stripe bewaart ze; koppel daarnaast je boekhouding, bijv. Moneybird of e-Boekhouden, aan Stripe).
+
+### Techniek
+- Plannen en prijzen als Products/Prices in Stripe; Team als prijs per gebruiker (`quantity` = aantal leden, met minimum 3).
+- Gebruik Stripe Checkout (gehost) voor afrekenen en de Customer Portal voor beheer. Bouw geen eigen betaalformulier.
+- Sla de status uit **webhooks** op in Supabase (`subscriptions`: plan, status, `current_period_end`, `stripe_customer_id`). Lees in de app altijd uit Supabase, niet live uit Stripe.
+- Mislukte incasso: Stripe probeert automatisch opnieuw (Smart Retries) en mailt de klant. Na de laatste poging pas downgraden, nooit direct data verwijderen.
 
 ## Cases meenemen (transfer naar eigen account)
 
